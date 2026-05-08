@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAPASSO Dashboard Replica</title>
+    
+    <!-- Link para ícones do Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Link para a fonte Google Source Sans Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Reset e Estilos Globais --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Source Sans Pro', sans-serif;
+        }
+
+        body {
+            display: flex;
+            background-color: #f4f6f9; /* Cor de fundo da área de conteúdo */
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative; /* Necessário para o overlay mobile */
+        }
+
+        /* --- Sidebar (Réplica Fiel) --- */
+        .sidebar {
+            width: 250px;
+            background-color: #343a40; /* Cor escura original */
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease; /* Transição suave para mobile */
+            z-index: 1001;
+            flex-shrink: 0;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            background-color: #ffffff; /* Fundo branco do logo */
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        /* Ajuste do tamanho do Logo CAPASSO na sidebar */
+        .logo-img {
+            height: 40px; /* Tamanho ajustado para ficar proporcional */
+            width: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Painel do Usuário (Nome e Avatar) */
+        .user-panel {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #4b545c;
+            margin-bottom: 5px;
+            margin-top: 10px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: #fff;
+            color: #343a40;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .user-name {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* Menu de Navegação */
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            padding: 12px 18px;
+            color: #c2c7d0;
+            text-decoration: none;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .nav-item i:first-child {
+            width: 30px;
+            font-size: 16px;
+        }
+
+        .nav-item.active {
+            background-color: #007bff; /* Azul de destaque Bootstrap */
+        }
+
+        .nav-item.active a {
+            color: #fff;
+        }
+
+        .nav-item:not(.active):hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        .arrow {
+            margin-left: auto;
+            font-size: 10px;
+        }
+
+        /* --- Conteúdo Principal --- */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* Barra do Topo (Navbar) */
+        .navbar-top {
+            background: #fff;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+            height: 57px; /* Altura padrão fixa */
+        }
+
+        /* Botão do Menu Hambúrguer */
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            color: #666;
+            margin-right: 15px;
+        }
+
+        /* Área Branca do Conteúdo (Dashboard) */
+        .content-area {
+            padding: 20px;
+        }
+
+        /* Cabeçalho da Página (Título e Breadcrumb) */
+        .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+            font-weight: 400;
+            margin-right: 15px;
+            color: #333;
+        }
+
+        .breadcrumb {
+            list-style: none;
+            display: flex;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .breadcrumb a {
+            color: #007bff;
+            text-decoration: none;
+            margin-right: 8px;
+        }
+
+        .breadcrumb span {
+            margin-right: 8px;
+        }
+
+        /* Grid de Cards do Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr; /* 3 colunas, sendo a primeira maior */
+            gap: 20px;
+            align-items: start; /* Impede cards de esticarem verticalmente desnecessariamente */
+        }
+
+        /* Estilo Base do Card */
+        .card {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            padding: 12px 15px;
+            background-color: #f8f9fa; /* Cinza bem claro */
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        /* Linhas de dados dentro do card */
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f2f2f2;
+        }
+
+        .data-row:last-child { border-bottom: none; }
+
+        /* Links dentro dos cards */
+        .data-link {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .data-link:hover { text-decoration: underline; }
+
+        .logotipo{
+            width: 200px;
+            max-width: 200px;
+        }
+        /* =================================================########### */
+        /* --- NOVO ESTILO: BOTÕES COLADOS (Outline Group Buttons) --- */
+        /* =================================================########### */
+        
+        /* Contêiner do grupo de botões */
+        .card-body .btn-group {
+            display: inline-flex;
+            vertical-align: middle;
+            border-radius: 5px;
+            overflow: hidden; /* Mantém arredondamento externo */
+            border: none; /* Sem borda no pai, vamos usar nos filhos */
+        }
+
+        /* Estilo base de cada botão individual no grupo */
+        .card-body .btn-group .btn {
+            background-color: #fff; /* Fundo branco padrão */
+            
+            /* COR DO TEXTO PEDIDA: Cinza Escuro */
+            color: #555 !important;
+            
+            /* Borda padrão cinza, que será sobrescrita pelas classes específicas */
+            border: 1px solid #ced4da; 
+            
+            padding: 4px 10px; /* Padding compacto para grudar */
+            font-size: 13px;
+            font-weight: 400;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            border-radius: 0; /* Importante: botões internos são quadrados */
+            
+            /* Margem negativa para sobrepor bordas e evitar linha dupla no meio */
+            margin-left: -1px; 
+            
+            transition: all 0.2s ease-in-out; /* Suaviza efeitos */
+        }
+
+        /* Remove a margem negativa do primeiro botão */
+        .card-body .btn-group .btn:first-child {
+            margin-left: 0;
+            padding: 10px;
+        }
+
+        /* --- Cores Específicas nas BORDAS --- */
+
+        /* Botão "Add": Borda Verde */
+        .card-body .btn-group .btn-add {
+            border-color: #28a745;
+        }
+
+        /* Botão "Change/View": Borda Azul/Ciano */
+        .card-body .btn-group .btn-action {
+            border-color: #17a2b8;
+        }
+
+        /* --- Efeito de HOVER Profissional --- */
+        /* Ao passar o mouse, preenchemos o botão com a cor da borda e texto fica branco */
+        
+       
+
+       
+
+        /* =================================================########### */
+
+
+        /* --- Timeline (Recent Actions) --- */
+       
+        .timeline-container {
+            position: relative;
+            padding-left: 35px; /* Espaço para o ícone e a linha */
+            margin-top: 15px;
+        }
+
+        /* A Linha Cinza Vertical */
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 11px; /* Centralizado perfeitamente sob o ícone de 24px */
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e9ecef; /* Cinza claro da imagem */
+            z-index: 1; /* Fica atrás do ícone */
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px; /* Espaçamento entre as ações */
+        }
+
+        /* =================================================########### */
+        /* --- NOVO ESTILO: ÍCONE CUSTOMIZADO (Réplica da img9.PNG) --- */
+        /* =================================================########### */
+        
+        .timeline-icon-custom {
+            position: absolute;
+            left: -35px; /* Posiciona exatamente sobre a linha cinza */
+            top: 0;
+            width: 24px; /* Tamanho do círculo verde externo */
+            height: 24px;
+            background-color: #50c896; /* Verde água exato da imagem */
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2; /* Fica à frente da linha cinza */
+            box-shadow: 0 1px 3px rgba(0,0,0,0.15); /* Sombra suave igual à imagem */
+        }
+
+        /* O Círculo Branco Interno */
+        .timeline-icon-custom::before {
+            content: '';
+            position: absolute;
+            width: 12px; /* Tamanho do círculo branco interno */
+            height: 12px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            z-index: 3;
+        }
+
+        /* O Símbolo de "+" (Usando FontAwesome dentro do pseudo-elemento) */
+        .timeline-icon-custom::after {
+            content: '\f067'; /* Código unicode para o ícone 'plus' do FontAwesome */
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 9px; /* Tamanho do símbolo + */
+            color: #50c896; /* Cor do + igual ao fundo verde */
+            z-index: 4; /* Fica à frente do círculo branco */
+            position: absolute;
+        }
+
+        /* =================================================########### */
+
+        .timeline-time {
+            font-size: 11px;
+            color: #999;
+            display: block;
+            margin-bottom: 8px;
+            padding-left: 5px;
+        }
+
+        .timeline-content {
+            border: 1px solid #eee;
+            padding: 12px;
+            background: #fff;
+            font-size: 13px;
+            color: #666;
+            border-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        /* --- Responsividade e Menu Hambúrguer --- */
+        
+        /* Fundo escuro atrás do menu no mobile */
+        .overlay {
+            display: none; /* Escondido por padrão */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        /* Ativa o overlay */
+        .overlay.active {
+            display: block;
+        }
+
+        /* Media Query para Tablets e Celulares (Menor que 992px) */
+        @media (max-width: 992px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100vh;
+                /* Esconde a sidebar movendo-a inteira para a esquerda */
+                transform: translateX(-100%); 
+                transition: transform 0.3s ease; /* Transição de deslize suave */
+            }
+
+            /* Ativa a sidebar fazendo-a deslizar para dentro */
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            /* Dashboard Grid vira coluna única no mobile */
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fundo escuro para mobile -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- Barra Lateral (Sidebar) -->
+    <aside class="sidebar" id="sidebar">
+        
+        <!-- Contêiner do Logo (Área Branca) -->
+        <!-- Painel do Usuário -->
+        <div class="user-panel">
+           <img src="img.PNG" alt="img" class="logotipo">
+        </div>
+
+        <!-- Painel do Usuário -->
+        <div class="user-panel">
+            <div class="user-avatar"><i class="fas fa-user"></i></div>
+            <span class="user-name">JOSUE CAMPOS NETO</span>
+        </div>
+
+        <!-- Menu de Navegação Princial -->
+        <ul class="nav-menu">
+            <!-- Item Ativo (Azul) -->
+            <li class="nav-item active"><a href="#"><i class="fas fa-th-large"></i> Dashboard</a></li>
+            <!-- Demais itens com seta para a direita -->
+            <li class="nav-item"><a href="#"><i class="fas fa-music"></i> Musical Works <i class="fas fa-caret-right arrow"></i></a></li>
+            <li class="nav-item"><a href="#"><i class="fas fa-exclamation-triangle"></i> Conflicts <i class="fas fa-caret-right arrow"></i></a></li>
+            <li class="nav-item"><a href="#"><i class="fas fa-book"></i> Publishers <i class="fas fa-caret-right arrow"></i></a></li>
+            <li class="nav-item"><a href="#"><i class="fas fa-id-card"></i> Membership <i class="fas fa-caret-right arrow"></i></a></li>
+            <li class="nav-item"><a href="#"><i class="fas fa-users"></i> Users <i class="fas fa-caret-right arrow"></i></a></li>
+        </ul>
+    </aside>
+
+    <!-- Área de Conteúdo Principal -->
+    <main class="main-content">
+        <!-- Barra do Topo -->
+        <header class="navbar-top">
+            <!-- Botão Hambúrguer (Visível apenas em mobile) -->
+            <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+            <!-- Título da Navbar -->
+            <span style="font-size: 18px; font-weight: 400; color: #444;">Dashboard</span>
+            <!-- Ícone de Usuário à direita -->
+            <div style="margin-left: auto;"><i class="fas fa-user-circle" style="font-size: 22px; color: #ccc;"></i></div>
+        </header>
+
+        <!-- Área Branca do Conteúdo -->
+        <div class="content-area">
+            <!-- Cabeçalho do Dashboard -->
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <div class="breadcrumb">
+                    <a href="#">Home</a> <span>&gt;</span> Dashboard
+                </div>
+            </div>
+
+            <!-- Grid de Cards -->
+            <div class="dashboard-grid">
+                
+                <!-- COLUNA 1: Card Musical Works -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">Musical Works</div>
+                        <div class="card-body">
+                            <!-- Início das Linhas de Dados com os NOVOS BOTÕES -->
+                            <div class="data-row">
+                                <a href="#" class="data-link">Musical Works</a>
+                                <!-- NOVO GRUPO DE BOTÕES COLADOS (Add Verde | Change Azul) -->
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">Change</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Commercial Releases</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">View</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Library Releases</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">Change</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Member catalogue downloads</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">View</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Music Labels</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">Change</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Music Works (CWR)</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">View</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Performing Artist</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">Change</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Recordings</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">View</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Societies</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">Change</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">View CWR</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">View</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Conflicts</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">Chance</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUNA 2: Card Publishers -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">Publishers</div>
+                        <div class="card-body">
+                            <div class="data-row">
+                                <a href="#" class="data-link">Publishers</a>
+                                <!-- NOVO GRUPO (Apenas Add Verde) -->
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Publishers Proxy</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">View</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                     <div class="card">
+                        <div class="card-header">Membership</div>
+                        <div class="card-body">
+                            <div class="data-row">
+                                <a href="#" class="data-link">Membership invoices</a>
+                                <!-- NOVO GRUPO (Apenas Add Verde) -->
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Views</button>
+                                </div>
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Memberships</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">View</button>
+                                    <button class="btn btn-action">View</button>
+                                </div>
+                            </div>
+
+                            
+                        </div>
+                    </div>
+
+                     <div class="card">
+                        <div class="card-header">Users</div>
+                        <div class="card-body">
+                            <div class="data-row">
+                               
+                            </div>
+                            <div class="data-row">
+                                <a href="#" class="data-link">Users</a>
+                                <div class="btn-group">
+                                    <button class="btn btn-add">Add</button>
+                                    <button class="btn btn-action">View</button>
+                                </div>
+                            </div>
+
+                            
+                        </div>
+                    </div>
+
+                    
+
+                    
+                </div>
+
+                <!-- COLUNA 3: Recent Actions (Timeline) -->
+                 <div>
+            <h3 style="font-size: 18px; margin-bottom: 5px; font-weight: 400; color: #444;">Recent actions</h3>
+            <div class="timeline-container">
+                
+                <!-- Item 1 Timeline -->
+                <div class="timeline-item">
+                    <!-- Ícone Customizado Igualzinho à Imagem (Verde > Branco > + Verde) -->
+                    <div class="timeline-icon-custom"></div>
+                    
+                    <span class="timeline-time"><i class="far fa-clock"></i> 3 weeks, 6 days ago</span>
+                    <div class="timeline-content">
+                        <strong style="color: #007bff;">SOCIETY | SADIA - 2026-04-02</strong><br>
+                        Added "SOCIETY | SADIA - 2026-04-02 14:41:31.318067".
+                    </div>
+                </div>
+
+                <!-- Item 2 Timeline -->
+                <div class="timeline-item">
+                    <!-- Ícone Customizado Igualzinho à Imagem -->
+                    <div class="timeline-icon-custom"></div>
+                    
+                    <span class="timeline-time"><i class="far fa-clock"></i> 3 weeks, 6 days ago</span>
+                    <div class="timeline-content">
+                        <strong style="color: #007bff;">SOCIETY | SADIA - 2026-04-02</strong><br>
+                        Added "SOCIETY | SADIA - 2026-04-02 14:37:10.816056".
+                    </div>
+                </div>
+
+
+                 <!-- Item 1 Timeline -->
+                <div class="timeline-item">
+                    <!-- Ícone Customizado Igualzinho à Imagem (Verde > Branco > + Verde) -->
+                    <div class="timeline-icon-custom"></div>
+                    
+                    <span class="timeline-time"><i class="far fa-clock"></i> 3 weeks, 6 days ago</span>
+                    <div class="timeline-content">
+                        <strong style="color: #007bff;">SOCIETY | SADIA - 2026-04-02</strong><br>
+                        Added "SOCIETY | SADIA - 2026-04-02 14:41:31.318067".
+                    </div>
+                </div>
+
+                <!-- Item 2 Timeline -->
+                <div class="timeline-item">
+                    <!-- Ícone Customizado Igualzinho à Imagem -->
+                    <div class="timeline-icon-custom"></div>
+                    
+                    <span class="timeline-time"><i class="far fa-clock"></i> 3 weeks, 6 days ago</span>
+                    <div class="timeline-content">
+                        <strong style="color: #007bff;">SOCIETY | SADIA - 2026-04-02</strong><br>
+                        Added "SOCIETY | SADIA - 2026-04-02 14:37:10.816056".
+                    </div>
+                </div>
+
+                   <!-- Item 1 Timeline -->
+                <div class="timeline-item">
+                    <!-- Ícone Customizado Igualzinho à Imagem (Verde > Branco > + Verde) -->
+                    <div class="timeline-icon-custom"></div>
+                    
+                    <span class="timeline-time"><i class="far fa-clock"></i> 3 weeks, 6 days ago</span>
+                    <div class="timeline-content">
+                        <strong style="color: #007bff;">SOCIETY | SADIA - 2026-04-02</strong><br>
+                        Added "SOCIETY | SADIA - 2026-04-02 14:41:31.318067".
+                    </div>
+                </div>
+
+                <!-- Item 2 Timeline -->
+                <div class="timeline-item">
+                    <!-- Ícone Customizado Igualzinho à Imagem -->
+                    <div class="timeline-icon-custom"></div>
+                    
+                    <span class="timeline-time"><i class="far fa-clock"></i> 3 weeks, 6 days ago</span>
+                    <div class="timeline-content">
+                        <strong style="color: #007bff;">SOCIETY | SADIA - 2026-04-02</strong><br>
+                        Added "SOCIETY | SADIA - 2026-04-02 14:37:10.816056".
+                    </div>
+                </div>
+            </div>
+            </div> <!-- Fim Dashboard Grid -->
+        </div> <!-- Fim Content Area -->
+    </main>
+
+    <!-- JavaScript para funcionalidade do Menu Hambúrguer -->
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        // Abre/Fecha Menu Hambúrguer e Overlay ao clicar no botão bars
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+        });
+
+        // Fecha a sidebar ao clicar no fundo escuro (overlay)
+        overlay.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
